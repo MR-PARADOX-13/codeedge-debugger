@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 
-const SECTION_IDS = ['home', 'features', 'try-it', 'languages', 'how-it-works'];
+const SECTION_IDS = ['home', 'features', 'try-it', 'languages', 'quiz'];
 const THRESHOLD = 0.35;
 
 export function useScrollSpy(): string {

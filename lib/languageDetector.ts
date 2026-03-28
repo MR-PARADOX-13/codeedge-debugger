@@ -200,7 +200,7 @@ export function getLanguageDisplayName(language: Language): string {
 
 export function getLanguageIcon(language: Language): string {
   const icons: Record<Language, string> = {
-    python: '🐍',
+    python: 'Py',
     java: '☕',
     c: '⚙️',
   };

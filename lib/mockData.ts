@@ -321,7 +321,7 @@ export const MOCK_WHY_CONTENT: MockWhyContent = {
 export const LANGUAGES_DATA: LanguageData[] = [
   {
     name: 'Python',
-    icon: '🐍',
+    icon: 'Py',
     description: 'Beginner-friendly syntax with clear error messages. Perfect for learning programming fundamentals.',
     topBorderColor: 'var(--primary)',
     errorTypes: ['SyntaxError', 'ZeroDivisionError', 'IndexError'],

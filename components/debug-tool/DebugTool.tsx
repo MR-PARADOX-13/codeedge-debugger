@@ -24,6 +24,9 @@ export function DebugTool() {
     setActiveTab,
     analyze,
     clear,
+    applyFix,
+    applyAllFixes,
+    formatCode,
   } = useDebugAnalysis();
 
   const handleAnalyze = useCallback(async () => {
@@ -32,21 +35,36 @@ export function DebugTool() {
       return;
     }
     
-    const success = await analyze();
-    if (success) {
-      const errorCount = results?.length ?? 0;
-      if (errorCount === 0) {
+    const freshResults = await analyze();
+    if (freshResults !== null) {
+      const totalIssues = freshResults.code_errors.length + freshResults.keywordReport.total_keyword_errors;
+      if (totalIssues === 0) {
         toast.addToast('success', `No issues found in your ${getLanguageDisplayName(language)} code!`);
       } else {
-        toast.addToast('info', `Found ${errorCount} potential ${errorCount === 1 ? 'issue' : 'issues'} to review`);
+        toast.addToast('info', `Found ${totalIssues} potential ${totalIssues === 1 ? 'issue' : 'issues'} to review`);
       }
     }
-  }, [code, analyze, toast, results?.length, language]);
+  }, [code, analyze, toast, language]);
+
+  const handleApplyFix = useCallback((errorId: string) => {
+    applyFix(errorId);
+    toast.addToast('success', 'Fix applied to your code!');
+  }, [applyFix, toast]);
 
   const handleClear = useCallback(() => {
     clear();
     toast.addToast('info', 'Cleared');
   }, [clear, toast]);
+
+  const handleApplyAllFixes = useCallback(() => {
+    applyAllFixes();
+    toast.addToast('success', 'All safe fixes applied!');
+  }, [applyAllFixes, toast]);
+
+  const handleFormat = useCallback(() => {
+    formatCode();
+    toast.addToast('info', 'Code formatted');
+  }, [formatCode, toast]);
 
   const handleCopyFix = useCallback((fix: string) => {
     navigator.clipboard.writeText(fix).then(() => {
@@ -61,7 +79,7 @@ export function DebugTool() {
     toast.addToast('info', `Loaded ${lang.charAt(0).toUpperCase() + lang.slice(1)} example with bugs`);
   }, [setCode, toast]);
 
-  const errorCount = results?.length ?? 0;
+  const errorCount = (results?.code_errors.length ?? 0) + (results?.keywordReport.total_keyword_errors ?? 0);
 
   return (
     <section id="try-it" className="py-20 px-6">
@@ -157,6 +175,7 @@ export function DebugTool() {
               onCodeChange={setCode}
               onAnalyze={handleAnalyze}
               onClear={handleClear}
+              onFormat={handleFormat}
               errorCount={errorCount}
             />
 
@@ -168,6 +187,8 @@ export function DebugTool() {
               activeTab={activeTab}
               onTabChange={setActiveTab}
               onCopyFix={handleCopyFix}
+              onApplyFix={handleApplyFix}
+              onApplyAllFixes={handleApplyAllFixes}
               originalCode={code}
             />
           </div>

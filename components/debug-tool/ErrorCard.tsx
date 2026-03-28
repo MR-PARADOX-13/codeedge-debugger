@@ -9,9 +9,10 @@ import { SEVERITY_COLORS } from '@/lib/constants';
 interface ErrorCardProps {
   error: ErrorResult;
   onCopyFix: (fix: string) => void;
+  onApplyFix: (errorId: string) => void;
 }
 
-export function ErrorCard({ error, onCopyFix }: ErrorCardProps) {
+export function ErrorCard({ error, onCopyFix, onApplyFix }: ErrorCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const accentColor = SEVERITY_COLORS[error.severity];
 
@@ -29,16 +30,19 @@ export function ErrorCard({ error, onCopyFix }: ErrorCardProps) {
         className="w-full flex items-center gap-2 px-4 py-3.5 text-left transition-colors hover:bg-[rgba(255,255,255,0.02)] focus-ring"
         aria-expanded={isExpanded}
       >
-        {/* Error type badge */}
-        <span
-          className="px-2 py-0.5 rounded-md font-mono text-[0.72rem] shrink-0"
-          style={{
-            background: `${accentColor}1a`,
-            color: accentColor,
-          }}
-        >
-          {error.type}
-        </span>
+        {/* Error type badge with Cross */}
+        <div className="flex items-center gap-1.5">
+          <span className="font-bold text-sm" style={{ color: accentColor }}>✗</span>
+          <span
+            className="px-2 py-0.5 rounded-md font-mono text-[0.72rem] shrink-0"
+            style={{
+              background: `${accentColor}1a`,
+              color: accentColor,
+            }}
+          >
+            {error.type}
+          </span>
+        </div>
         
         {/* Line number chip */}
         <span
@@ -116,8 +120,8 @@ export function ErrorCard({ error, onCopyFix }: ErrorCardProps) {
                 </div>
               </div>
               
-              {/* Copy Fix button */}
-              <div className="flex justify-end mb-3">
+              {/* Action buttons */}
+              <div className="flex justify-end gap-2 mb-3">
                 <button
                   onClick={() => onCopyFix(error.fix.after)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-md font-mono text-[0.75rem] text-text-muted transition-all duration-200 hover:text-primary hover:bg-primary-dim focus-ring"
@@ -125,6 +129,14 @@ export function ErrorCard({ error, onCopyFix }: ErrorCardProps) {
                 >
                   <span aria-hidden="true">📋</span>
                   Copy Fix
+                </button>
+                <button
+                  onClick={() => onApplyFix(error.id)}
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-md font-mono text-[0.75rem] text-black font-bold transition-all duration-200 hover:scale-105 active:scale-95 focus-ring"
+                  style={{ background: 'var(--cta)' }}
+                >
+                  <span aria-hidden="true">🛠️</span>
+                  FIX IT
                 </button>
               </div>
               

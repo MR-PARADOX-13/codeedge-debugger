@@ -58,10 +58,15 @@ export const RESULT_TABS = [
   { id: 'why', label: 'Why It Broke', icon: '🧠' },
   { id: 'tryagain', label: 'Try Again', icon: '🎯' },
   { id: 'learn', label: 'Learn More', icon: '📚' },
+  { id: 'quiz', label: 'Quiz', icon: '🏆' },
 ] as const;
 
 // Severity colors
 export const SEVERITY_COLORS = {
+  error: 'var(--error)',
+  warning: 'var(--cta)',
+  suggestion: 'var(--primary)',
+  // Legacy support for backward compatibility if needed
   syntax: 'var(--error)',
   runtime: 'var(--cta)',
   memory: 'var(--primary)',

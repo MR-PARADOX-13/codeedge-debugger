@@ -141,7 +141,7 @@ export function Footer() {
               </h3>
               <div className="space-y-2.5">
                 {[
-                  { name: 'Python', icon: '🐍', color: '#3776AB' },
+                  { name: 'Python', icon: 'Py', color: '#3776AB' },
                   { name: 'Java', icon: '☕', color: '#F89820' },
                   { name: 'C', icon: '⚙️', color: '#A8B9CC' },
                   { name: 'More coming soon...', icon: '✨', color: 'var(--text-muted)' },

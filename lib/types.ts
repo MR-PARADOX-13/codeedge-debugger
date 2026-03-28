@@ -2,13 +2,13 @@
 
 export type Language = 'python' | 'java' | 'c';
 
-export type ErrorSeverity = 'syntax' | 'runtime' | 'memory';
+export type ErrorSeverity = 'error' | 'warning' | 'suggestion';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
 export type AnalysisStatus = 'idle' | 'loading' | 'results';
 
-export type ResultTab = 'quickfix' | 'why' | 'learn' | 'tryagain';
+export type ResultTab = 'quickfix' | 'why' | 'learn' | 'tryagain' | 'quiz';
 
 export type HintLevel = 0 | 1 | 2 | 3;
 
@@ -38,6 +38,7 @@ export interface Quiz {
 export interface ErrorResult {
   id: string;
   type: string;
+  category: string;
   severity: ErrorSeverity;
   line: number;
   title: string;
@@ -111,4 +112,35 @@ export interface MockWhyContent {
   python: WhyItBrokeContent;
   java: WhyItBrokeContent;
   c: WhyItBrokeContent;
+}
+
+export type KeywordProblemType =
+  | 'Misspelled'
+  | 'Wrong Case'
+  | 'Wrong Context'
+  | 'Missing'
+  | 'Cross-Language'
+  | 'Reserved Word Misuse';
+
+export interface KeywordIssue {
+  wrong_word: string;
+  should_be: string;
+  problem_type: KeywordProblemType;
+  line: string;
+  explanation: string;
+  fixed_line: string;
+}
+
+export interface KeywordReport {
+  language: Language;
+  summary: string;
+  keywords_all_correct: boolean;
+  total_keywords_scanned: number;
+  total_keyword_errors: number;
+  keyword_issues: KeywordIssue[];
+}
+
+export interface AnalysisResult {
+  keywordReport: KeywordReport;
+  code_errors: ErrorResult[];
 }

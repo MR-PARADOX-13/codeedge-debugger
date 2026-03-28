@@ -21,10 +21,7 @@ export function Hero() {
     if (element) element.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
-  const handleHowItWorksClick = useCallback(() => {
-    const element = document.querySelector('#how-it-works');
-    if (element) element.scrollIntoView({ behavior: 'smooth' });
-  }, []);
+
 
   return (
     <section
@@ -123,30 +120,10 @@ export function Hero() {
               (e.currentTarget as HTMLButtonElement).style.transform = '';
             }}
           >
-            <span aria-hidden="true">🐛 </span>
             Analyze My Code
           </button>
 
-          {/* Secondary CTA */}
-          <button
-            onClick={handleHowItWorksClick}
-            className="w-full sm:w-auto px-8 py-4 bg-transparent font-sans font-semibold text-base rounded-xl transition-all duration-300 hover:bg-primary-dim focus-ring"
-            style={{
-              border: '1px solid rgba(59,158,255,0.35)',
-              color: 'var(--primary-bright)',
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(59,158,255,0.7)';
-              (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 0 20px rgba(59,158,255,0.15)';
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(59,158,255,0.35)';
-              (e.currentTarget as HTMLButtonElement).style.boxShadow = '';
-            }}
-          >
-            <span aria-hidden="true">▶ </span>
-            See How It Works
-          </button>
+
         </div>
 
         {/* Stats Row */}

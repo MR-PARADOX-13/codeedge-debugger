@@ -3,20 +3,22 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { Language, AnalysisStatus, ResultTab, ErrorResult } from '@/lib/types';
+import type { Language, AnalysisStatus, ResultTab, ErrorResult, AnalysisResult } from '@/lib/types';
 import { RESULT_TABS } from '@/lib/constants';
 import { MOCK_WHY_CONTENT, LEARN_MORE_RESOURCES } from '@/lib/mockData';
 import { ErrorCard } from './ErrorCard';
-import { QuizModal } from './QuizModal';
+import { QuizTab } from './QuizTab';
 import { TryAgainPanel } from './TryAgainPanel';
 
 interface ResultsPanelProps {
   status: AnalysisStatus;
   language: Language;
-  results: ErrorResult[] | null;
+  results: AnalysisResult | null;
   activeTab: ResultTab;
   onTabChange: (tab: ResultTab) => void;
   onCopyFix: (fix: string) => void;
+  onApplyFix: (errorId: string) => void;
+  onApplyAllFixes: () => void;
   originalCode: string;
 }
 
@@ -27,9 +29,10 @@ export function ResultsPanel({
   activeTab,
   onTabChange,
   onCopyFix,
+  onApplyFix,
+  onApplyAllFixes,
   originalCode,
 }: ResultsPanelProps) {
-  const [isQuizOpen, setIsQuizOpen] = useState(false);
   const [tryAgainCompleted, setTryAgainCompleted] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -45,9 +48,9 @@ export function ResultsPanel({
     setTryAgainCompleted(false);
   }, [results]);
 
-  const errorCount = results?.length ?? 0;
+  const errorCount = results?.code_errors.length ?? 0;
   const whyContent = MOCK_WHY_CONTENT[language];
-  const firstQuiz = results?.[0]?.quiz;
+
 
   return (
     <div ref={panelRef} className="card-rainbow flex flex-col h-full min-h-[400px]" aria-live="polite">
@@ -56,22 +59,47 @@ export function ResultsPanel({
         {status === 'idle' && (
           <motion.div
             key="empty"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="flex-1 flex items-center justify-center p-5"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="flex-1 flex flex-col p-6 overflow-y-auto"
           >
-            <div
-              className="text-center p-12 rounded-xl w-full"
-              style={{ border: '2px dashed var(--border-subtle)' }}
-            >
-              <span className="block text-[3rem] opacity-25 mb-4" aria-hidden="true">🔍</span>
-              <p className="font-sans font-semibold text-text-secondary text-base mb-2">
-                Your analysis will appear here
+            <div className="mb-6">
+              <span className="inline-block px-3 py-1 rounded-full bg-primary-dim border border-primary/20 text-primary font-mono text-[0.7rem] uppercase tracking-wider mb-4">
+                Quick Start Guide
+              </span>
+              <h3 className="font-sans font-extrabold text-xl text-text-primary mb-2">
+                Ready to debug like a pro?
+              </h3>
+              <p className="font-mono text-text-muted text-[0.875rem]">
+                Follow these 3 simple steps to squash bugs instantly:
               </p>
-              <p className="font-mono text-text-muted text-[0.8rem]">
-                Paste code → click Analyze
-              </p>
+            </div>
+
+            <div className="space-y-4">
+              {[
+                { step: '01', title: 'Paste Your Code', body: 'Paste your Python, Java, or C code into the editor on the left.', icon: '📋' },
+                { step: '02', title: 'Find All Errors', body: 'Click "Find All Errors" to start our deep analyzer.', icon: '🔍' },
+                { step: '03', title: 'Apply One-Click Fixes', body: 'Review the explanations and use "Fix It" to update your code automatically.', icon: '⚡' },
+              ].map((item) => (
+                <div 
+                  key={item.step} 
+                  className="flex gap-4 p-4 rounded-xl border border-border-subtle bg-bg-raised/50"
+                >
+                  <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-bg-raised text-xl" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <div>
+                    <h4 className="font-sans font-bold text-[0.9rem] text-text-primary">
+                      <span className="text-primary mr-2 opacity-50">{item.step}</span>
+                      {item.title}
+                    </h4>
+                    <p className="font-mono text-[0.78rem] text-text-muted mt-1 leading-relaxed">
+                      {item.body}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </motion.div>
         )}
@@ -130,23 +158,36 @@ export function ResultsPanel({
             <div
               className="flex items-center justify-between mx-4 mt-4 px-4 py-2.5 rounded-[9px]"
               style={{
-                background: errorCount > 0 ? 'var(--error-dim)' : 'rgba(52,211,153,0.1)',
-                border: errorCount > 0 ? '1px solid var(--error-border)' : '1px solid rgba(52,211,153,0.3)',
+                background: errorCount > 0 ? 'var(--error-dim)' : 'rgba(16,185,129,0.1)',
+                border: errorCount > 0 ? '1px solid var(--error-border)' : '1px solid rgba(16,185,129,0.3)',
               }}
             >
-              <span className={`font-sans font-bold text-[0.9rem] ${errorCount > 0 ? 'text-error' : 'text-success'}`}>
-                {errorCount > 0 ? (
-                  <>
-                    <span aria-hidden="true">&#x26A0; </span>
-                    {errorCount} potential issue{errorCount !== 1 ? 's' : ''} found
-                  </>
-                ) : (
-                  <>
-                    <span aria-hidden="true">&#x2714; </span>
-                    No issues detected - code looks good!
-                  </>
+              <div className="flex items-center gap-3">
+                <span className={`font-sans font-bold text-[0.9rem] ${errorCount > 0 ? 'text-error' : 'text-success'}`}>
+                  {errorCount > 0 ? (
+                    <>
+                      <span aria-hidden="true">&#x26A0; </span>
+                      {errorCount} potential issue{errorCount !== 1 ? 's' : ''}
+                    </>
+                  ) : (
+                    <>
+                      <span aria-hidden="true">&#x2714; </span>
+                      Perfect Code!
+                    </>
+                  )}
+                </span>
+                
+                {errorCount > 1 && (
+                  <button
+                    onClick={onApplyAllFixes}
+                    className="px-2 py-0.5 rounded bg-cta text-black font-sans font-bold text-[0.7rem] uppercase tracking-wide transition-transform hover:scale-105 active:scale-95"
+                    title="Apply all safe fixes at once"
+                  >
+                    Fix All Issues
+                  </button>
                 )}
-              </span>
+              </div>
+              
               <span
                 className="px-2.5 py-1 rounded-md font-mono text-[0.75rem] text-text-secondary capitalize"
                 style={{
@@ -222,24 +263,59 @@ export function ResultsPanel({
             {/* Tab content */}
             <div className="flex-1 overflow-y-auto p-4">
               {/* Quick Fix Tab */}
-              {activeTab === 'quickfix' && (
+              {activeTab === 'quickfix' && results && (
                 <div id="panel-quickfix" role="tabpanel">
-                  {results.length === 0 ? (
+                  {/* Status BAR with Red Cross if errors exist */}
+                  {(results.code_errors.length > 0 || results.keywordReport.total_keyword_errors > 0) && (
+                    <div className="mb-4 flex items-center gap-3 p-3 rounded-lg bg-error/10 border border-error/20">
+                      <span className="text-error text-xl font-bold">✗</span>
+                      <span className="text-error font-sans font-bold text-sm uppercase tracking-wider">
+                        Issues Detected — Requires Attention
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Visual Keyword Report */}
+                  <div className="mb-6 p-4 rounded-lg bg-black/40 border border-border-subtle overflow-x-auto font-mono text-[0.75rem]">
+                    <div className="text-primary-dim mb-2 uppercase tracking-widest font-bold">KEYWORD SCAN REPORT</div>
+                    <div className="text-text-muted mb-2">-------------------</div>
+                    <div className="space-y-1">
+                      {results.keywordReport.keyword_issues.length === 0 ? (
+                        <div className="text-success">✓ All keywords correctly used</div>
+                      ) : (
+                        results.keywordReport.keyword_issues.map((issue, idx) => (
+                          <div key={idx} className="text-error flex gap-2">
+                             <span className="font-bold">✗</span>
+                             <span>{issue.wrong_word} — {issue.problem_type.toUpperCase()} → should be: {issue.should_be} ({issue.line})</span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                    <div className="text-text-muted mt-2 mb-2">-------------------</div>
+                  <div className="text-text-secondary">Total keywords scanned: {results.keywordReport.total_keywords_scanned}</div>
+                    <div className="text-success">Keywords correct: {results.keywordReport.total_keywords_scanned - results.keywordReport.total_keyword_errors}</div>
+                    <div className="text-error">Keywords with errors: {results.keywordReport.total_keyword_errors}</div>
+                  </div>
+
+                  {results.code_errors.length === 0 && results.keywordReport.total_keyword_errors === 0 ? (
                     <div
                       className="text-center p-8 rounded-xl"
                       style={{ border: '1px solid rgba(52,211,153,0.3)', background: 'rgba(52,211,153,0.05)' }}
                     >
-                      <span className="block text-[2.5rem] mb-4" aria-hidden="true">&#x2705;</span>
-                      <p className="font-sans font-semibold text-success text-base mb-2">
-                        No issues detected!
-                      </p>
-                      <p className="font-mono text-text-muted text-[0.8rem]">
+                      <div className="text-4xl mb-4">✨</div>
+                      <h3 className="font-sans font-bold text-success mb-2 text-lg">No issues detected!</h3>
+                      <p className="text-text-muted text-sm max-w-[280px] mx-auto leading-relaxed">
                         Your code passed our analysis. Keep up the good work!
                       </p>
                     </div>
                   ) : (
-                    results.map((error) => (
-                      <ErrorCard key={error.id} error={error} onCopyFix={onCopyFix} />
+                    results.code_errors.map((error) => (
+                      <ErrorCard 
+                        key={error.id} 
+                        error={error} 
+                        onCopyFix={onCopyFix} 
+                        onApplyFix={onApplyFix}
+                      />
                     ))
                   )}
                 </div>
@@ -292,7 +368,7 @@ export function ResultsPanel({
               {activeTab === 'tryagain' && (
                 <div id="panel-tryagain" role="tabpanel" className="relative h-full -m-4">
                   <TryAgainPanel
-                    errors={results}
+                    errors={results.code_errors}
                     originalCode={originalCode}
                     onSuccess={() => {
                       setTryAgainCompleted(true);
@@ -345,7 +421,7 @@ export function ResultsPanel({
 
                   {/* Quiz trigger button */}
                   <button
-                    onClick={() => setIsQuizOpen(true)}
+                    onClick={() => onTabChange('quiz')}
                     className="w-full mt-2 px-5 py-2.5 rounded-lg font-sans font-semibold text-[0.875rem] text-primary transition-all duration-200 hover:bg-primary-dim focus-ring"
                     style={{ border: '1px solid var(--primary)' }}
                   >
@@ -354,22 +430,17 @@ export function ResultsPanel({
                   </button>
                 </div>
               )}
+
+              {/* Quiz Tab */}
+              {activeTab === 'quiz' && (
+                <div id="panel-quiz" role="tabpanel" className="relative h-full overflow-y-auto -m-4">
+                  <QuizTab results={results.code_errors} originalCode={originalCode} onCopyFix={onCopyFix} />
+                </div>
+              )}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Quiz Modal */}
-      {firstQuiz && (
-        <QuizModal
-          quiz={firstQuiz}
-          isOpen={isQuizOpen}
-          onClose={() => setIsQuizOpen(false)}
-          onCorrect={() => {
-            // Could track streak here
-          }}
-        />
-      )}
     </div>
   );
 }

@@ -13,6 +13,7 @@ interface CodeInputProps {
   onCodeChange: (code: string) => void;
   onAnalyze: () => void;
   onClear: () => void;
+  onFormat: () => void;
   errorCount: number;
 }
 
@@ -24,6 +25,7 @@ export function CodeInput({
   onCodeChange,
   onAnalyze,
   onClear,
+  onFormat,
   errorCount,
 }: CodeInputProps) {
   // Calculate line numbers
@@ -159,7 +161,6 @@ def example():
             </>
           ) : (
             <>
-              <span aria-hidden="true">&#x1F41B;</span>
               Find All Errors
             </>
           )}
@@ -176,6 +177,19 @@ def example():
         >
           <span aria-hidden="true">&#x1F5D1; </span>
           Clear
+        </button>
+
+        {/* Format button */}
+        <button
+          onClick={onFormat}
+          className="px-4 py-3 rounded-[9px] font-sans font-semibold text-[0.875rem] text-text-muted transition-all duration-200 hover:border-primary hover:text-primary focus-ring"
+          style={{
+            background: 'transparent',
+            border: '1px solid var(--border-mid)',
+          }}
+          title="Cleanup indentation and spacing"
+        >
+          Format
         </button>
       </div>
     </div>
